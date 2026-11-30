@@ -1,0 +1,2 @@
+quality_retained_trips,spatial_analysis_trips,excluded_outside_box,grid_longitude_step_degrees,grid_latitude_step_degrees,total_grid_cells,active_pickup_cells,active_dropoff_cells,same_cell_trips,top_10_pickup_cell_share_pct,top_10_dropoff_cell_share_pct
+1458644,1457752,892,0.009999999999999868,0.01,3250,878,1454,72105,43.49100532875276,38.60615523079372

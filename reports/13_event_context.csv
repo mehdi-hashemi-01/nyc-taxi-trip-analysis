@@ -1,0 +1,7 @@
+pickup_date,observed_trip_count,zero_record_hours,boundary_date,weekday,zero_records,weekday_reference_days,weekday_reference_median,weekday_reference_mad,difference_from_reference,difference_pct,robust_z,anomaly_status,event_context,event_source
+2016-01-01,7162,0,True,Friday,False,0,,,,,,boundary_date,New Year's Day,https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
+2016-01-18,7146,0,False,Monday,False,25,7276.0,162.0,-130.0,-1.7866959868059373,-0.5412580168639344,within_reference,Martin Luther King Jr. Day,https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
+2016-01-23,1648,5,False,Saturday,False,25,8922.0,363.0,-7274.0,-81.52880520062766,-13.515828607252763,unusually_low,Blizzard; traffic restrictions started at 14:30,https://www.nyc.gov/assets/home/downloads/pdf/executive-orders/2016/eeo_90.pdf
+2016-01-24,3383,4,False,Sunday,False,25,7745.0,339.0,-4362.0,-56.320206584893484,-8.6788457015838,unusually_low,Blizzard; traffic restrictions lifted at 07:00,https://www.nyc.gov/assets/home/downloads/pdf/executive-orders/2016/eeo_91.pdf
+2016-02-15,7373,0,False,Monday,False,25,7248.0,151.0,125.0,1.7246136865342165,0.5583532777124133,within_reference,Washington's Birthday (Federal holiday),https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
+2016-05-30,5570,0,False,Monday,False,25,7276.0,130.0,-1706.0,-23.44694887300715,-8.851394120515934,unusually_low,Memorial Day,https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/

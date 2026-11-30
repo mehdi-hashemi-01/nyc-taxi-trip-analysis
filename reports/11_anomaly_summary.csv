@@ -1,0 +1,10 @@
+flag,definition,flagged_trips,flagged_pct
+duration_under_1_min,Duration < 1 minute,8595,0.5892459023586291
+duration_over_180_min,Duration > 180 minutes,2112,0.14479201230732103
+duration_over_24_hours,Duration > 24 hours (subset of >180 min),4,0.0002742272960365929
+zero_straight_line_distance,Zero straight-line distance,5897,0.40427959118194706
+outside_approximate_nyc_box,Outside approximate NYC box,892,0.06115268701616021
+distance_over_60_km,Straight-line distance > 60 km,62,0.00425052308856719
+proxy_speed_over_120_kmh,Distance/time proxy > 120 km/h,136,0.009323728065244159
+invalid_passenger_count,Missing or invalid passenger count,60,0.0041134094405488935
+passenger_count_over_6,Reported passenger count > 6,5,0.00034278412004574115

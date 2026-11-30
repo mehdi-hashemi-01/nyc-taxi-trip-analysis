@@ -1,0 +1,9 @@
+pickup_date,observed_trip_count,zero_record_hours,boundary_date,weekday,zero_records,weekday_reference_days,weekday_reference_median,weekday_reference_mad,difference_from_reference,difference_pct,robust_z,anomaly_status,event_context,event_source
+2016-01-23,1648,5,False,Saturday,False,25,8922.0,363.0,-7274.0,-81.52880520062766,-13.515828607252763,unusually_low,Blizzard; traffic restrictions started at 14:30,https://www.nyc.gov/assets/home/downloads/pdf/executive-orders/2016/eeo_90.pdf
+2016-05-30,5570,0,False,Monday,False,25,7276.0,130.0,-1706.0,-23.44694887300715,-8.851394120515934,unusually_low,Memorial Day,https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
+2016-01-24,3383,4,False,Sunday,False,25,7745.0,339.0,-4362.0,-56.320206584893484,-8.6788457015838,unusually_low,Blizzard; traffic restrictions lifted at 07:00,https://www.nyc.gov/assets/home/downloads/pdf/executive-orders/2016/eeo_91.pdf
+2016-01-25,6084,0,False,Monday,False,25,7276.0,130.0,-1192.0,-16.382627817482135,-6.184561425354627,unusually_low,,
+2016-01-02,6512,0,False,Saturday,False,25,8922.0,363.0,-2410.0,-27.01188074422775,-4.478024050519544,unusually_low,,
+2016-03-14,8091,0,False,Monday,False,25,7248.0,147.0,843.0,11.630794701986755,3.8679980288351685,unusually_high,,
+2016-05-16,8077,0,False,Monday,False,25,7248.0,147.0,829.0,11.437637969094922,3.8037608136469214,unusually_high,,
+2016-05-28,7004,0,False,Saturday,False,25,8922.0,363.0,-1918.0,-21.497422102667564,-3.5638382277578775,unusually_low,,

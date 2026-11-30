@@ -1,0 +1,5 @@
+condition,failed_independent,entering_step,excluded_at_step,remaining_after_step
+inside_approximate_nyc_box,892,1458644,892,1457752
+duration_1_to_180_minutes,10707,1457752,10564,1447188
+positive_straight_line_distance,5897,1447188,4177,1443011
+finite_proxy_not_over_120_kmh,136,1443011,22,1442989

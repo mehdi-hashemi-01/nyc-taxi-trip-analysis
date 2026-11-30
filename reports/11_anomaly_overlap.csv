@@ -1,0 +1,10 @@
+flag,duration_under_1_min,duration_over_180_min,duration_over_24_hours,zero_straight_line_distance,outside_approximate_nyc_box,distance_over_60_km,proxy_speed_over_120_kmh,invalid_passenger_count,passenger_count_over_6
+duration_under_1_min,8595,0,0,1675,137,0,96,42,3
+duration_over_180_min,0,2112,4,3,6,3,0,1,0
+duration_over_24_hours,0,4,4,0,0,0,0,0,0
+zero_straight_line_distance,1675,3,0,5897,109,0,0,8,2
+outside_approximate_nyc_box,137,6,0,109,892,62,19,0,1
+distance_over_60_km,0,3,0,0,62,62,15,0,0
+proxy_speed_over_120_kmh,96,0,0,0,19,15,136,1,1
+invalid_passenger_count,42,1,0,8,0,0,1,60,0
+passenger_count_over_6,3,0,0,2,1,0,1,0,5

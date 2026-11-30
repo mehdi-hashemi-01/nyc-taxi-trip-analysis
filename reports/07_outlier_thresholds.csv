@@ -1,0 +1,2 @@
+quality_retained_trips,p01_min,q1_min,q3_min,p99_min,iqr_min,iqr_lower_min,iqr_upper_min,iqr_low_count,iqr_high_count,iqr_outlier_count,outside_p01_p99_count
+1458644,1.45,6.616666666666666,17.916666666666668,57.333333333333336,11.3,-10.333333333333336,34.866666666666674,0,74220,74220,29106

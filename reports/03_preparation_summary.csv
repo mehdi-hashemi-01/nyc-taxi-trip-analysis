@@ -1,0 +1,2 @@
+raw_rows,retained_rows,excluded_rows,retained_pct,excluded_pct,retained_outside_nyc_box,retained_invalid_passengers
+1458644,1458644,0,100.0,0.0,892,60

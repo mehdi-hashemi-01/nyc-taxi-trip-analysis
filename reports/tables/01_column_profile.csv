@@ -1,0 +1,12 @@
+column,dtype,missing_count,missing_percent,unique_count
+id,object,0,0.0,1458644
+vendor_id,int64,0,0.0,2
+pickup_datetime,object,0,0.0,1380222
+dropoff_datetime,object,0,0.0,1380377
+passenger_count,int64,0,0.0,10
+pickup_longitude,float64,0,0.0,23047
+pickup_latitude,float64,0,0.0,45245
+dropoff_longitude,float64,0,0.0,33821
+dropoff_latitude,float64,0,0.0,62519
+store_and_fwd_flag,object,0,0.0,2
+trip_duration,int64,0,0.0,7417

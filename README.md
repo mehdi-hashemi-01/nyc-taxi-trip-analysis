@@ -134,3 +134,30 @@ Charts will be saved under `assets/figures/<script_name>/` and linked here when 
 ## Next step
 
 Run stage 01 on `train.csv`, review its five output tables, and then implement timestamp and record-validity checks. Cleaning rules will be chosen from the observed results.
+
+<!-- ANALYSIS_RESULTS_START -->
+## Key findings
+
+Generated from the actual numbered analysis outputs.
+
+| Metric | Result |
+|---|---:|
+| Training rows | 1,458,644 |
+| Quality-retained trips | 1,458,644 (100.00%) |
+| Excluded rows | 0 |
+| Median duration | 11.03 min |
+| P95 duration | 35.07 min |
+| IQR-flagged trips | 74,220 |
+| Median straight-line distance | 2.09 km |
+
+The highest hourly average is at 18:00, with 499.1 observed trips per interior calendar date. Friday has the highest average observed count per interior calendar date (8,654.8 trips).
+
+> These are observed patterns in the quality-retained historical training sample,
+> not estimates of total NYC taxi demand.
+
+![Observed weekday-hour activity](assets/09_weekday_hour_heatmap.png)
+
+![Duration sensitivity](assets/09_outlier_sensitivity.png)
+
+[Read the complete operations report](reports/final_report.md).
+<!-- ANALYSIS_RESULTS_END -->

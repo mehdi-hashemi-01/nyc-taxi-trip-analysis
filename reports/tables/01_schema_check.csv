@@ -1,0 +1,12 @@
+column,present
+id,True
+vendor_id,True
+pickup_datetime,True
+dropoff_datetime,True
+passenger_count,True
+pickup_longitude,True
+pickup_latitude,True
+dropoff_longitude,True
+dropoff_latitude,True
+store_and_fwd_flag,True
+trip_duration,True

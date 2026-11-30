@@ -1,0 +1,2 @@
+comparison_trips,grid_size_degrees,observed_directional_pairs,supported_directional_pairs,trips_on_supported_pairs,trips_on_pairs_below_support,same_cell_trips,top_routes_trips,minimum_route_trips
+1442989,0.01,32886,2721,1288194,154795,60534,100570,50

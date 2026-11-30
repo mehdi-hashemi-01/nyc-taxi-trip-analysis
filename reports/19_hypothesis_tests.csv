@@ -1,0 +1,5 @@
+hypothesis,test,population,n,n_group_a,n_group_b,statistic,p_value,effect_name,effect,group_a_median_min,group_b_median_min,status,vendor_2_flag_rate_pct,vendor_1_flag_rate_pct,vendor_2_minus_1_rate_pp,minimum_expected_count,holm_adjusted_p,nominal_significant_after_holm
+H1_hour_period,Mann–Whitney U,comparison trips: 16–18 vs 04–06,291987,228926.0,63061.0,8667144863.0,0.0,rank-biserial (afternoon minus early),0.20074303948745897,11.6,8.6,ok,,,,,0.0,True
+H2_weekday,Kruskal–Wallis,comparison trips: seven weekdays,1442989,,,7457.807715366286,0.0,epsilon squared (rank-based),0.0051683088947144995,,,ok,,,,,0.0,True
+H3_passenger_count,Spearman rank correlation,comparison trips: valid passenger count 1–6,1442973,,,0.024049469617807982,1.4496009227505795e-183,Spearman rho,0.024049469617807982,,,ok,,,,,2.899201845501159e-183,True
+H4_vendor_anomalies,Pearson chi-square,all retained trips from vendor 1 or 2,1458644,780302.0,678342.0,181.55953044342976,2.212684456452713e-41,Cramer's V,0.011156677272285778,,,ok,1.181593793172387,0.950995220699883,0.23059857247250404,7287.794336383655,2.212684456452713e-41,True

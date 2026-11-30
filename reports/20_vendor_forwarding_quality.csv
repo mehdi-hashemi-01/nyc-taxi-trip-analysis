@@ -1,0 +1,4 @@
+vendor,forwarding_flag,trip_count,any_flag_count,multiple_flag_count,comparison_trip_count,any_flag_pct,share_within_vendor_pct
+1,N,670297,6273,1333,664035,0.9358538080880565,98.81402006657409
+1,Y,8045,178,41,7868,2.2125543816034803,1.185979933425912
+2,N,780302,9220,623,771086,1.181593793172387,100.0

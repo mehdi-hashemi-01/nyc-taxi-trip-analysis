@@ -1,0 +1,3 @@
+vendor,raw_rows,retained_rows,excluded_rows,excluded_pct,duration_mismatch_rows,duration_mismatch_pct
+2,780302,780302,0,0.0,0,0.0
+1,678342,678342,0,0.0,0,0.0

@@ -1,0 +1,3 @@
+vendor_id,matched_strata,early_supported_trips,afternoon_supported_trips,common_weight_per_period,weighted_early_median_min,weighted_afternoon_median_min,weighted_early_median_distance_km,weighted_afternoon_median_distance_km,adjusted_difference_min,adjusted_difference_pct,afternoon_slower_weight_pct
+1,1003,8910,17970,8018,6.244224453313378,12.067986613453064,2.0370581405442976,2.014969587727771,5.823762160139686,93.26638085614329,98.3786480419057
+2,1016,8711,20753,8213,6.611817646820082,12.424326271358415,2.2443962051463164,2.2299862349730435,5.812508624538333,87.9109034008799,98.94070376232801

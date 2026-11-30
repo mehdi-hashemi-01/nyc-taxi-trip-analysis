@@ -1,0 +1,2 @@
+supported_dates_all_weeks,complete_supported_weeks,dates_in_complete_supported_weeks,mean_daily_median_gap_min,ci95_lower_min,ci95_upper_min,bootstrap_repetitions,status
+182,25,175,3.0728095238095237,2.8077047619047617,3.3346202380952388,2000,ok

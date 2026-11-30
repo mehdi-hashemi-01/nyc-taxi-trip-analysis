@@ -8,8 +8,8 @@
 ![pandas](https://img.shields.io/badge/pandas-Data_Analysis-150458?logo=pandas&logoColor=white)
 [![Dataset](https://img.shields.io/badge/Dataset-NYC_Taxi-F7C948)](https://www.kaggle.com/competitions/nyc-taxi-trip-duration/data)
 ![Records](https://img.shields.io/badge/Trips-1.46M-25665B)
-![Stages](https://img.shields.io/badge/Analysis-15_stages-25665B)
-![Figures](https://img.shields.io/badge/Figures-18-25665B)
+![Stages](https://img.shields.io/badge/Analysis-20_stages-25665B)
+![Figures](https://img.shields.io/badge/Figures-32-25665B)
 
 [Overview](#overview) · [Dataset](#dataset) · [Key findings](#key-findings) · [Results](#results) · [Methodology](#methodology) · [Run locally](#run-locally)
 
@@ -19,9 +19,9 @@
 
 New York City's taxi activity changes throughout the day, across the week, and over the course of the year. This project examines those patterns using 1,458,644 recorded yellow taxi trips from January to June 2016.
 
-The analysis starts with data quality checks and follows the trips through time-feature engineering, demand analysis, duration statistics, anomaly detection, robust correlation analysis, and spatial and time-of-day comparisons. The aim is to understand when and where taxi activity is highest, how trip duration varies, and which unusual records deserve further scrutiny.
+The analysis starts with data quality checks, time features, observed demand, and duration distributions. It then examines unusual records, correlation sensitivity, spatial trip patterns, travel-time reliability, and comparisons between similar journeys. Statistical tests and a provider-level quality review help distinguish recurring patterns from results that are sensitive to the choice of population or summary statistic.
 
-The repository uses numbered Python scripts, with the analysis tables and figures available for independent review. It focuses on descriptive analysis rather than the original Kaggle competition's prediction task.
+The repository uses numbered Python scripts, with the analysis tables and figures available for independent review. Its focus is exploratory and operational analysis rather than the original Kaggle competition's prediction task.
 
 > The results describe recorded trips in a historical sample, not total citywide demand, unserved requests, or fleet utilization.
 
@@ -38,6 +38,11 @@ The repository uses numbered Python scripts, with the analysis tables and figure
 | Do extreme durations distort the observed relationship between distance and time? | Correlation sensitivity across alternative populations |
 | Where is recorded activity concentrated? | Pickup and dropoff grids, origin–destination patterns |
 | How does travel time vary for trips of similar length? | Hourly comparisons within distance bands |
+| How variable is travel time within a comparable group? | P50, P90, P95 and travel-time buffers |
+| Which directional connections carry the most recorded trips? | Supported origin–destination pairs and hourly profiles |
+| Does the afternoon duration gap remain after controlling measured trip characteristics? | Matched strata and overlap sensitivity |
+| Which differences matter beyond statistical significance? | Effect sizes, Holm adjustment and weekly bootstrap |
+| How does record quality affect comparisons between vendors? | Flag rates, forwarding patterns and KPI sensitivity |
 
 ## Dataset
 
@@ -86,6 +91,12 @@ The raw dataset does not contain fares, road-network distances, traffic conditio
 | Pearson after restricting duration to 1–180 min | 0.705 (original: 0.095) |
 | Unusual scored days | 8 of 180 |
 | Top 10 pickup cells | 43.49% of spatial trips |
+| Comparable trips for operational analysis | 1,442,989 (98.93%) |
+| Highest hourly duration P95 (comparison population) | 47.50 min at 16:00 |
+| Trips on the 2,721 supported OD connections | 89.27% of comparable trips |
+| Matched afternoon–morning duration gap | +5.82 min (+90.48%) |
+| Dates with higher afternoon median duration | 171 of 182 |
+| Reduction in vendor mean-duration gap after removing flagged trips | 95.61% |
 
 ![Observed weekday-hour activity](assets/09_weekday_hour_heatmap.png)
 
@@ -429,7 +440,7 @@ Tables: [spatial summary](reports/14_spatial_summary.csv) · [grid cells](report
 
 ### 12. Operational travel-time comparison
 
-The final comparison retains 1,442,989 trips (98.93%). Its filters require both endpoints inside the approximate NYC box, durations from one to 180 minutes, positive straight-line distance, and a finite distance/time proxy no greater than 120 km/h.
+The operational comparison retains 1,442,989 trips (98.93%). Its filters require both endpoints inside the approximate NYC box, durations from one to 180 minutes, positive straight-line distance, and a finite distance/time proxy no greater than 120 km/h.
 
 | Metric | All trips | Comparison population |
 |:--|--:|--:|
@@ -467,14 +478,233 @@ This is consistent with time-of-day differences in travel conditions, although t
 
 Tables: [filter counts](reports/15_efficiency_filter_counts.csv) · [population sensitivity](reports/15_efficiency_sensitivity.csv) · [hourly comparison](reports/15_efficiency_by_hour.csv) · [hour and distance comparison](reports/15_efficiency_by_hour_distance.csv) · [weekday comparison](reports/15_efficiency_by_weekday.csv)
 
+### 13. Trip duration reliability
+
+![Recorded duration percentiles by pickup hour](assets/16_hourly_duration_reliability.png)
+
+A typical trip and a trip near the upper end of the duration distribution can require very different amounts of time. To make that distinction visible, this section compares the median (P50) with P90 and P95, rather than relying on a single average. The difference between P95 and P50 is used as a descriptive travel-time buffer.
+
+| Population | Trips | P50 (min) | P90 (min) | P95 (min) | P95 − P50 (min) |
+|:--|--:|--:|--:|--:|--:|
+| All retained trips | 1,458,644 | 11.03 | 27.23 | 35.07 | 24.03 |
+| Comparison population | 1,442,989 | 11.08 | 27.13 | 34.77 | 23.68 |
+
+The upper percentiles change very little after applying the comparison filters. In the restricted population, the median is 11.08 minutes, but approximately 95% of observed trips last 34.77 minutes or less. That is a substantial spread, even after removing the most extreme observations.
+
+The busiest pickup hour and the least predictable travel-time period are not the same. At 16:00, the median is 11.65 minutes and P95 reaches 47.50 minutes, giving a buffer of 35.85 minutes. Thursday at 16:00 has an even wider spread: P50 is 12.75 minutes and P95 is 55.10 minutes across 8,645 trips. Saturday has the smallest overall weekday buffer (20.45 minutes), compared with 25.82 minutes on Thursday.
+
+![Median duration and P95 buffer by distance](assets/16_buffer_by_distance.png)
+
+| Straight-line distance (km) | Trips | P50 (min) | P90 (min) | P95 (min) | P95 − P50 (min) |
+|:--|--:|--:|--:|--:|--:|
+| 0–<1 | 232,792 | 4.55 | 9.63 | 12.30 | 7.75 |
+| 1–<2 | 450,624 | 7.93 | 14.65 | 17.48 | 9.55 |
+| 2–<5 | 498,112 | 13.58 | 23.35 | 27.15 | 13.57 |
+| 5–<10 | 173,218 | 22.13 | 35.81 | 41.33 | 19.20 |
+| 10–<20 | 65,023 | 31.90 | 52.77 | 60.85 | 28.95 |
+| 20+ | 23,220 | 45.53 | 71.62 | 80.33 | 34.80 |
+
+The absolute buffer grows with distance, but its relative size is greater for short trips. P95 is 2.70 times the median for journeys under one kilometer and 1.76 times the median for those of 20 km or more. The latter group includes all comparable trips at or above 20 km; it is not truncated at the distance P99 used in Section 9.
+
+![P95 minus P50 by hour and distance](assets/16_reliability_buffer_heatmap.png)
+
+Longer journeys have some particularly variable early-morning periods. Among 965 trips of at least 20 km starting in the 07:00 hour, the median duration is 50.07 minutes and P95 is 99.85 minutes. That nearly 50-minute buffer is the largest of the 144 hour-distance groups.
+
+Historical percentiles are useful for understanding travel-time variability and setting more realistic expectations for time-sensitive journeys. They are not predictions for individual trips, arrival guarantees, or measurements of passenger waiting time.
+
+Tables: [population](reports/16_population.csv) · [overall reliability](reports/16_reliability_overall.csv) · [hourly reliability](reports/16_reliability_by_hour.csv) · [weekday reliability](reports/16_reliability_by_weekday.csv) · [distance bands](reports/16_reliability_by_distance.csv) · [hour and distance](reports/16_reliability_by_hour_distance.csv) · [weekday and hour](reports/16_reliability_by_weekday_hour.csv) · [largest buffers](reports/16_largest_reliability_buffers.csv)
+
+### 14. Origin–destination patterns
+
+The pickup and dropoff maps in Section 11 show where trips begin and end. The origin–destination analysis connects those two locations using the same 0.01-degree grid, this time within the 1,442,989-trip comparison population.
+
+| Metric | Result |
+|:--|--:|
+| Observed directional cell pairs | 32,886 |
+| Pairs with at least 50 trips | 2,721 |
+| Trips on those supported pairs | 1,288,194 (89.27%) |
+| Trips below the support threshold | 154,795 (10.73%) |
+| Trips within the same cell | 60,534 (4.20%) |
+| Trips on the 20 busiest directional connections | 100,570 (6.97%) |
+
+Only 8.27% of the observed directional pairs account for 89.27% of comparable trips. This concentration makes it practical to study recurring connections without treating every rarely observed cell pair as equally informative.
+
+![Busiest directional grid-cell connections](assets/17_top_od_routes.png)
+
+| Origin → destination | Trips | Median duration (min) | P95 (min) |
+|:--|--:|--:|--:|
+| 1916 → 1982 | 7,100 | 6.97 | 16.03 |
+| 1982 → 1916 | 6,611 | 7.57 | 16.39 |
+| 2048 → 2114 | 6,031 | 4.98 | 10.58 |
+| 1980 → 1982 | 5,781 | 10.28 | 22.12 |
+| 2048 → 1982 | 5,511 | 7.30 | 16.44 |
+
+The busiest connection remains consistent with the earlier spatial analysis. The slightly lower count than in Section 11 reflects the additional comparison filters, not a change in the source dataset.
+
+![Recorded trips between high-activity origin and destination cells](assets/17_od_matrix.png)
+
+Some connections are nearly balanced in volume, while others are strongly directional. Cells 1916 and 1982 have 13,711 trips in both directions combined and an absolute directional imbalance of only 3.57%. For cells 1980 and 1982, the corresponding imbalance is 12.80%. Duration can differ even when the locations are similar: trips from cell 2048 to 2114 have a median of 4.98 minutes, against 7.27 minutes in the reverse direction, a difference of roughly 46%. Their median straight-line distances are similar (1.41 and 1.43 km).
+
+![Hourly activity on the busiest directional connections](assets/17_od_hourly_heatmap.png)
+
+The hourly profiles also differ by direction and location. The connection from cell 1980 to 1982 reaches its highest observed count in the 07:00 hour (789 trips across the study period). The reverse connection peaks in the 19:00 hour (322 trips). Across the 20 busiest connections, the highest combined count occurs at noon rather than 18:00, the overall peak hour.
+
+<details>
+<summary>Spatial connections between the busiest grid cells</summary>
+
+![Directional connections between grid-cell centers](assets/17_od_flow_map.png)
+
+</details>
+
+The leading connections cluster in a relatively small area, consistent with the pickup-density map. Arrows join grid-cell centers; they do not represent the streets traveled. The optional airport analysis was not executed because the official taxi-zone shapefile was absent. Airport-related statistics have therefore not been estimated from approximate coordinates.
+
+Tables: [population](reports/17_population.csv) · [OD summary](reports/17_od_summary.csv) · [supported routes](reports/17_supported_od_routes.csv) · [leading routes](reports/17_top_od_routes.csv) · [directional balance](reports/17_directional_balance.csv) · [hourly routes](reports/17_top_routes_by_hour.csv) · [OD matrix](reports/17_od_matrix.csv) · [airport analysis status](reports/17_airport_analysis_status.csv)
+
+### 15. Travel times under comparable conditions
+
+The hourly patterns could partly reflect different kinds of journeys at different times of day. A comparison of the early-morning hours (04:00–06:59) and afternoon hours (16:00–18:59) addresses this by grouping trips with the same directed origin and destination cells, distance band, weekday, and vendor.
+
+Each group needs at least five trips in both periods. Its common weight is the smaller of the two trip counts, so the two periods are compared using the same group weights.
+
+![Unadjusted and matched duration comparisons](assets/18_raw_vs_adjusted_duration.png)
+
+| Metric | Unadjusted comparison | Matched comparison |
+|:--|--:|--:|
+| Early morning (min) | 8.60 | 6.43 |
+| Afternoon (min) | 11.60 | 12.25 |
+| Difference (min) | +3.00 | +5.82 |
+| Relative difference | +34.88% | +90.48% |
+
+The unadjusted values are pooled trip medians; the matched values are weighted averages of group medians. These are different estimands and describe different populations, so the increase in the gap should not be read as a direct estimate of the size of confounding.
+
+The matched groups have nearly identical weighted median straight-line distances (2.142 km in the morning and 2.124 km in the afternoon). The afternoon median exceeds the morning median in 1,987 of the 2,019 supported strata, representing 98.66% of the common weight. A substantial time-of-day difference therefore remains among journeys with comparable measured characteristics.
+
+![Matched afternoon minus early-morning duration by distance](assets/18_controlled_difference_by_distance.png)
+
+| Distance band (km) | Matched strata | Common weight | Morning (min) | Afternoon (min) | Difference (min) |
+|:--|--:|--:|--:|--:|--:|
+| 0–<1 | 447 | 3,687 | 3.27 | 5.57 | +2.31 |
+| 1–<2 | 850 | 7,365 | 5.23 | 9.95 | +4.72 |
+| 2–<5 | 613 | 4,436 | 8.48 | 16.93 | +8.45 |
+| 5–<10 | 74 | 534 | 17.80 | 31.88 | +14.08 |
+| 10–<20 | 6 | 32 | 24.90 | 57.00 | +32.11 |
+| 20+ | 29 | 177 | 33.36 | 62.58 | +29.23 |
+
+Afternoon durations are higher in every distance band. The strongest evidence is for short journeys: approximately 95.4% of the common weight is below 5 km. The large estimated differences in the two longest bands should be interpreted cautiously because the overlap is limited.
+
+The adjusted gap is also positive on every weekday, ranging from 3.40 minutes on Sunday to 7.34 on Thursday. The provider-specific results are remarkably close: 5.82 minutes for Vendor 1 and 5.81 for Vendor 2.
+
+#### Sensitivity to minimum group support
+
+| Minimum trips in each period | Matched strata | Common weight | Weighted duration difference (min) | Relative difference |
+|:--|--:|--:|--:|--:|
+| 5 | 2,019 | 16,231 | +5.82 | +90.48% |
+| 10 | 447 | 6,399 | +5.41 | +97.75% |
+| 20 | 58 | 1,523 | +5.55 | +101.24% |
+
+The duration difference remains between 5.41 and 5.82 minutes as the support threshold increases, although the stricter rules retain fewer groups. This makes the observed pattern more convincing than an uncontrolled comparison of hourly averages alone.
+
+Coverage is the main limitation. The two periods contain 63,061 early-morning and 228,926 afternoon trips. Only 17,621 and 38,723 of them, respectively, fall in supported strata (27.94% and 16.92% of their original groups). Together, they account for about 19.30% of the two-period population. The result applies to journeys with sufficient overlap, not every taxi trip.
+
+The analysis controls recorded characteristics, not the exact road route, weather, unobserved traffic conditions, or individual vehicles. It supports a time-of-day association that is consistent with congestion, but does not estimate a causal congestion effect.
+
+Tables: [population](reports/18_population.csv) · [controlled comparison](reports/18_controlled_comparison.csv) · [matched strata](reports/18_matched_strata.csv) · [distance bands](reports/18_controlled_by_distance_band_km.csv) · [weekday contrasts](reports/18_controlled_by_weekday.csv) · [vendor contrasts](reports/18_controlled_by_vendor_id.csv) · [matching sensitivity](reports/18_matching_sensitivity.csv)
+
+### 16. Statistical evidence and temporal stability
+
+Four planned exploratory tests investigate whether the observed differences are accompanied by practically meaningful associations. The first three use the comparison population with the relevant group restrictions; the vendor test uses all quality-retained trips.
+
+| Question | Test | Records | Effect measure | Effect |
+|:--|:--|--:|:--|--:|
+| Do early-morning and afternoon duration distributions differ? | Mann–Whitney U | 291,987 | Rank-biserial correlation | 0.20074 |
+| Do duration distributions differ by weekday? | Kruskal–Wallis | 1,442,989 | Rank-based epsilon squared | 0.00517 |
+| Is the reported passenger count (1–6) associated with duration? | Spearman correlation | 1,442,973 | Spearman rho | 0.02405 |
+| Is any operational anomaly flag associated with vendor? | Pearson chi-square | 1,458,644 | Cramer's V | 0.01116 |
+
+All four nominal p-values remain below 0.05 after Holm adjustment. The hour-period and weekday p-values underflow to zero in the numerical output; this is a computational limit, not a literal probability of zero. The adjusted p-values for the passenger and vendor tests are approximately 2.90 × 10⁻¹⁸³ and 2.21 × 10⁻⁴¹, respectively.
+
+The small p-values are unsurprising in a sample of this size. The passenger-count association is close to zero, and the overall vendor-anomaly association is also very weak. The weekday effect is small despite visible daily patterns. The clearest practical difference is the separation between morning and afternoon duration distributions. The rank-biserial coefficient of 0.201 corresponds to an approximately 60% probability of an afternoon observation exceeding an early-morning observation, counting ties at half weight. The four effect measures describe different statistical properties and are not directly interchangeable.
+
+![Pooled effects and weekly bootstrap intervals](assets/19_effect_sizes_and_intervals.png)
+
+To check whether the results depend on a small part of the calendar, each effect is recalculated in 25 complete observed weeks. A 2,000-repetition bootstrap of the weekly summaries gives the following 95% intervals for mean weekly effects:
+
+| Effect measure | Mean weekly effect | 95% bootstrap interval |
+|:--|--:|:--|
+| Rank-biserial correlation | 0.2052 | 0.1910–0.2179 |
+| Rank-based epsilon squared | 0.0070 | 0.0056–0.0084 |
+| Spearman rho | 0.0241 | 0.0221–0.0262 |
+| Cramer's V | 0.0108 | 0.0092–0.0126 |
+
+The intervals describe equally weighted weekly effects rather than uncertainty around the pooled record-level estimates. They suggest a stable time-of-day pattern alongside consistently small passenger and vendor associations.
+
+![Afternoon minus morning median duration by pickup date](assets/19_daily_median_gap.png)
+
+Afternoon trips have a higher daily median on 171 of the 182 dates (93.96%). All 25 complete weeks have a positive mean daily difference. Over the 175 dates in those weeks, the mean within-date median gap is 3.07 minutes (95% weekly-bootstrap interval: 2.81–3.33 minutes).
+
+This daily estimate is separate from the matched 5.82-minute contrast in Section 15. It compares medians within dates without matching routes or distances. It demonstrates that the overall pattern is recurrent, rather than driven solely by a few unusual dates. The weekly bootstrap assumes approximate exchangeability and independence between weeks; neither it nor the nominal record-level tests establishes causality or accounts for every possible source of dependence.
+
+Tables: [hypothesis tests](reports/19_hypothesis_tests.csv) · [weekly effects](reports/19_weekly_effects.csv) · [weekly bootstrap intervals](reports/19_weekly_effect_bootstrap.csv) · [daily paired medians](reports/19_daily_paired_medians.csv) · [weekly median gaps](reports/19_weekly_paired_median_gaps.csv) · [daily-gap bootstrap](reports/19_paired_median_gap_bootstrap.csv)
+
+### 17. Vendor data quality and KPI sensitivity
+
+![Vendor-specific anomaly rates](assets/20_vendor_anomaly_rates.png)
+
+The provider-level review in Section 8 showed that unusually long trips are distributed unevenly between the two vendors. Comparing rates rather than counts accounts for the fact that Vendor 2 supplies more records.
+
+| Flag | Vendor 1 (count) | Vendor 1 (rate) | Vendor 2 (count) | Vendor 2 (rate) |
+|:--|--:|--:|--:|--:|
+| Any operational flag | 6,451 | 0.951% | 9,220 | 1.182% |
+| Multiple flags | 1,374 | 0.203% | 623 | 0.080% |
+| Duration under 1 minute | 5,095 | 0.751% | 3,500 | 0.449% |
+| Duration over 180 minutes | 21 | 0.0031% | 2,091 | 0.2680% |
+| Zero straight-line distance | 2,239 | 0.330% | 3,658 | 0.469% |
+| Outside approximate NYC box | 449 | 0.066% | 443 | 0.057% |
+| Distance/time proxy over 120 km/h | 23 | 0.0034% | 113 | 0.0145% |
+
+The overall flag rate of Vendor 2 is 1.24 times that of Vendor 1, a difference of just 0.231 percentage points. Specific flag types tell a more informative story: the rate of trips longer than three hours is 86.56 times higher in Vendor 2, while Vendor 1 has more short trips and a higher rate of overlapping flags.
+
+![Monthly rate of unusually long trips by vendor](assets/20_vendor_long_trip_trends.png)
+
+This long-duration pattern appears in every month of the sample. Vendor 2's monthly rate stays between 0.244% and 0.285%, rather than being concentrated in a single month. Vendor 1 contributes all four trips exceeding 24 hours, despite its much lower rate above three hours. These differences are worth investigating at the record-provider level before applying a common explanation to unusual durations.
+
+#### Impact on reported duration
+
+![Sensitivity of mean trip duration to filtering by vendor](assets/20_vendor_kpi_sensitivity.png)
+
+| Population | Vendor 1 mean (min) | Vendor 2 mean (min) | Difference (min) |
+|:--|--:|--:|--:|
+| All retained trips | 14.09 | 17.64 | +3.55 |
+| Stage 15 comparison population | 13.94 | 14.09 | +0.16 |
+| Trips with no stage 11 anomaly flags | 13.94 | 14.09 | +0.16 |
+
+The unfiltered mean suggests that Vendor 2 trips take 25.2% longer on average. After excluding records with operational flags, the difference falls to 1.12%. The absolute mean-duration gap is reduced by 95.61%, while the resulting medians are almost identical (11.05 versus 11.12 minutes).
+
+This is a useful example of why raw averages can lead to misleading comparisons. The flagged-record population has a large influence on the apparent provider difference, even though only a small fraction of trips are flagged. The sensitivity comparison does not, by itself, prove that all flagged records are errors or isolate the contribution of any individual flag.
+
+#### Forwarding and structural checks
+
+| Vendor | Forwarding flag | Trips | Trips with any operational flag | Flag rate |
+|:--|:--|--:|--:|--:|
+| 1 | N | 670,297 | 6,273 | 0.936% |
+| 1 | Y | 8,045 | 178 | 2.213% |
+| 2 | N | 780,302 | 9,220 | 1.182% |
+
+Within Vendor 1, a store-and-forward record is about 2.36 times as likely to carry an operational flag. All Vendor 2 records are marked `N`, so the forwarding comparison cannot be repeated within that provider or attributed to forwarding alone.
+
+The link back to raw source rows reconciles the complete dataset: both vendors retain all their original rows, with zero structural exclusions and zero duration mismatches. Thus, the records in question are structurally consistent with the available checks but operationally unusual. Vendor codes identify record providers, not individual drivers, and these statistics should not be used as a service-quality ranking.
+
+Tables: [flag rates and nominal Wilson intervals](reports/20_vendor_flag_rates.csv) · [rate comparisons](reports/20_vendor_rate_comparison.csv) · [monthly quality](reports/20_vendor_quality_by_month.csv) · [KPI sensitivity](reports/20_vendor_kpi_sensitivity.csv) · [forwarding comparison](reports/20_vendor_forwarding_quality.csv) · [structural exclusions](reports/20_vendor_structural_exclusions.csv) · [structural reasons](reports/20_vendor_structural_reasons.csv) · [structural quality status](reports/20_structural_quality_status.csv)
+
 ## Operational conclusions
 
-- **Evening activity and travel-time peaks differ.** Recorded pickups peak in the 18:00 and 19:00 hours, whereas longer distance-band journeys have their highest median durations around 15:00–16:00. Capacity and travel-time performance should therefore be considered separately.
-- **Duration anomalies have a measurable statistical cost.** Removing less than 1% of the trips through the illustrative 1–180 minute interval raises the distance–duration Pearson coefficient from 0.095 to 0.705. Median and percentile summaries remain much more stable.
-- **Provider-specific anomalies warrant closer scrutiny.** Vendor 2 accounts for 99% of trips lasting more than three hours, while all four observations beyond 24 hours belong to Vendor 1. A single blanket assumption about long trips would obscure this difference.
-- **Unusual daily activity is not always a recording problem.** The January blizzard and Memorial Day coincide with substantial departures from normal weekday activity; other unusual dates remain unexplained.
-- **Pickups are geographically concentrated.** Ten grid cells account for 43.49% of recorded origins, while destinations are spread over more active cells. This is useful for studying directional movement, not a direct measure of vehicle shortages.
-- **Time of day matters even within distance bands.** Longer recorded journeys take substantially more time in the afternoon than in the early morning. Route, traffic and fleet data would be needed to isolate the underlying mechanisms.
+- **Activity and reliability need separate indicators.** Recorded trips peak at 18:00, while the comparison population's upper duration tail peaks at 16:00. Staffing analysis can use the observed hourly counts, but travel-time estimates should account for distance, hour, and percentile-based buffers.
+- **The afternoon duration gap persists across comparisons.** The raw period median difference is 3.00 minutes, the matched contrast is 5.82 minutes, and the mean within-date gap across complete weeks is 3.07 minutes. They measure different populations or quantities, but all point to a recurrent time-of-day association. The matched result has limited support for longer journeys and is not a causal traffic estimate.
+- **Directional connections are concentrated.** Just 2,721 of 32,886 observed directed cell pairs account for 89.27% of comparable trips. Recurring connections and their hourly profiles offer a more specific view of recorded movement than citywide totals. They do not measure vehicle supply or unserved demand.
+- **Extreme durations can distort otherwise stable relationships.** Restricting duration to 1–180 minutes removes less than 1% of the data and raises distance–duration Pearson correlation from 0.095 to 0.705. The median and upper percentiles change much less than the mean and standard deviation.
+- **Record-provider comparisons depend on data quality.** Vendor 2's rate of trips longer than three hours is 86.56 times that of Vendor 1, yet the difference in mean duration falls from 3.55 minutes to 0.16 after excluding records with operational flags. Provider-level review and robust duration indicators are preferable to an unqualified ranking based on raw means.
+- **Statistical significance is not operational significance.** Passenger count has a Spearman correlation of only 0.024 with duration. The small overall vendor association and weekday effect also need to be interpreted in the context of their effect sizes, not their nominal p-values alone.
+- **Unusual daily activity may reflect real events.** The January blizzard and Memorial Day coincide with substantial departures from normal weekday patterns. Unexplained dates and flagged records remain candidates for investigation rather than automatic exclusions.
 
 ## Methodology
 
@@ -491,13 +721,17 @@ The analysis uses the following conventions:
 - Daily anomalies use a leave-one-out same-weekday median and MAD, excluding the boundary dates. A score requires at least five reference dates and nonzero MAD; absolute robust z-scores greater than 3.5 are flagged.
 - Spatial comparisons require both endpoints within the approximate NYC box and group them into 0.01° grid cells rather than official taxi zones.
 - Travel-time comparisons use an explicitly filtered population with positive straight-line distance, 1–180 minute durations and a finite proxy at most 120 km/h. Charts omit hour-distance cells with fewer than 50 trips, but these groups remain in the CSV tables.
-- Large intermediate datasets are stored as compressed CSV files, and figures are exported as PNG files.
+- Reliability buffers are historical P90–P50 and P95–P50 duration differences. The origin–destination analysis uses the same grid as stage 14 but the stage-15 comparison population; a supported directed pair has at least 50 trips.
+- The controlled-period comparison matches directed origin and destination cells, distance band, weekday and vendor. Each stratum must have at least five trips in both periods and is weighted by the smaller count. The adjusted and unadjusted summaries have different estimands.
+- Four exploratory hypothesis tests report effect sizes with Holm-adjusted nominal p-values. The bootstrap resamples complete-week effect summaries (2,000 repetitions) rather than individual records; its intervals describe mean weekly effects and assume approximate independence between weeks.
+- Vendor rates use provider-specific denominators. Structural flags are reconciled to raw source rows, and KPI sensitivity is evaluated using both the comparison filters and the absence of stage 11 flags. Nominal Wilson binomial intervals do not account for clustering.
+- Large intermediate datasets are stored as compressed CSV files, and aggregate reports and PNG figures are exported to the existing `reports/` and `assets/` directories.
 
 Neither high trip counts nor long recorded durations directly establish unmet demand, congestion, driver productivity, or fleet utilization. Such conclusions would require additional operational data, including vehicle availability, actual route distances, traffic conditions, and service requests that did not become recorded trips.
 
 ## Analysis workflow
 
-All 15 stages have been implemented and executed on the training dataset.
+All 20 main analysis stages have been implemented and executed on the training dataset. The optional airport-zone analysis was skipped because its geographic input was unavailable.
 
 | Stage | Script | Purpose |
 |:--|:--|:--|
@@ -516,6 +750,11 @@ All 15 stages have been implemented and executed on the training dataset.
 | 13 | [`13_analyze_demand_anomalies.py`](scripts/13_analyze_demand_anomalies.py) | Weekday-adjusted anomaly detection and event context |
 | 14 | [`14_analyze_spatial_patterns.py`](scripts/14_analyze_spatial_patterns.py) | Pickup/dropoff grids and origin–destination pairs |
 | 15 | [`15_analyze_operational_efficiency.py`](scripts/15_analyze_operational_efficiency.py) | Hourly distance/time proxy and comparable-distance travel times |
+| 16 | [`16_analyze_trip_reliability.py`](scripts/16_analyze_trip_reliability.py) | Duration percentiles and reliability buffers |
+| 17 | [`17_analyze_origin_destination.py`](scripts/17_analyze_origin_destination.py) | Directional routes, hourly activity and supported OD pairs |
+| 18 | [`18_analyze_controlled_traffic_patterns.py`](scripts/18_analyze_controlled_traffic_patterns.py) | Matched duration comparisons and support sensitivity |
+| 19 | [`19_analyze_statistical_hypotheses.py`](scripts/19_analyze_statistical_hypotheses.py) | Hypothesis tests, effect sizes and weekly bootstrap |
+| 20 | [`20_analyze_vendor_data_quality.py`](scripts/20_analyze_vendor_data_quality.py) | Vendor anomaly rates, structural exclusions and KPI sensitivity |
 
 ## Run locally
 
@@ -545,9 +784,16 @@ python scripts/12_analyze_robust_correlations.py
 python scripts/13_analyze_demand_anomalies.py
 python scripts/14_analyze_spatial_patterns.py
 python scripts/15_analyze_operational_efficiency.py
+python scripts/16_analyze_trip_reliability.py
+python scripts/17_analyze_origin_destination.py
+python scripts/18_analyze_controlled_traffic_patterns.py
+python scripts/19_analyze_statistical_hypotheses.py
+python scripts/20_analyze_vendor_data_quality.py
 ```
 
-Stages 11–15 use the processed data from stage 04 and daily activity from stage 05. They leave the baseline dataset and report unchanged. Their output definitions are documented in [advanced_analysis.md](docs/advanced_analysis.md).
+Stages 11–20 use the processed data from stage 04; stage 13 additionally uses the daily activity output from stage 05. Stage 20 links the stage-03 exclusion file back to the original training data when both are available. These scripts leave the baseline dataset and report unchanged. Output definitions are documented in [advanced_analysis.md](docs/advanced_analysis.md) and [operational_analysis.md](docs/operational_analysis.md).
+
+Stage 19 is a normal Python analysis script, not a pytest test. If using the original filename, run `python scripts/19_test_statistical_hypotheses.py` from the terminal instead. The optional airport-zone portion of stage 17 requires GeoPandas and the official TLC taxi-zone shapefile at `data/taxi_zones.zip`; the core analysis runs without it. See [the operational analysis notes](docs/operational_analysis.md) for the geographic input instructions.
 
 Each script can also be run directly from an IDE. Paths are resolved relative to the repository, so the working directory does not need to be set manually.
 
@@ -557,15 +803,16 @@ Source data and large row-level intermediate files are excluded from Git. The sm
 
 ```text
 nyc-taxi-trip-analysis/
-├── assets/                   # 18 generated analysis figures (PNG)
+├── assets/                   # 32 generated analysis figures (PNG)
 ├── data/
 │   ├── raw/                  # Downloaded training data
 │   └── processed/            # Compressed intermediate data
 ├── docs/                     # Project documentation and learning notes
-│   └── advanced_analysis.md  # Stages 11–15 and output definitions
+│   ├── advanced_analysis.md  # Stages 11–15 and output definitions
+│   └── operational_analysis.md # Stages 16–20 and output definitions
 ├── reports/
 │   ├── tables/               # Initial data inspection tables
-│   ├── 02_*.csv ... 15_*.csv  # Aggregate analysis outputs
+│   ├── 02_*.csv ... 20_*.csv  # Aggregate analysis outputs
 │   └── final_report.md
 ├── scripts/                  # Numbered analysis scripts and helpers
 ├── requirements.txt
@@ -573,4 +820,4 @@ nyc-taxi-trip-analysis/
 └── README.md
 ```
 
-The original operations analysis is documented in [reports/final_report.md](reports/final_report.md). Results from stages 11–15 are recorded above and in the linked CSV tables.
+The baseline operations analysis is documented in [reports/final_report.md](reports/final_report.md). The additional results from stages 11–20 are presented above and in the linked CSV tables. Stage 10 regenerates the marked summary block for the baseline analysis; the detailed results sections remain separate.
